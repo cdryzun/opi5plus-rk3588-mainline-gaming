@@ -1,0 +1,18 @@
+# arm64 trixie "sysroot" image: all -dev libraries the cross builds link against.
+# Built with --platform linux/arm64 (qemu binfmt); exported into a directory by build_sysroot.sh.
+FROM --platform=linux/arm64 debian:trixie
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates libc6-dev libstdc++-14-dev libgcc-14-dev linux-libc-dev \
+    libdrm-dev libwayland-dev wayland-protocols libwayland-egl-backend-dev libegl-dev \
+    libx11-dev libx11-xcb-dev libxext-dev libxfixes-dev libxrandr-dev libxxf86vm-dev libxdamage-dev libxrender-dev libxi-dev libxcursor-dev libxinerama-dev libxkbcommon-dev libxkbcommon-x11-dev \
+    libxcb1-dev libxcb-dri2-0-dev libxcb-dri3-dev libxcb-glx0-dev libxcb-present-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev libxcb-keysyms1-dev libxcb-icccm4-dev libxcb-xinput-dev libxcb-composite0-dev libxcb-render0-dev libxcb-render-util0-dev libxcb-res0-dev libxcb-ewmh-dev libxcb-damage0-dev libxcb-cursor-dev libxcb-image0-dev libxshmfence-dev \
+    libexpat1-dev zlib1g-dev libzstd-dev libelf-dev libffi-dev libxml2-dev libudev-dev libsensors-dev libunwind-dev liblzma-dev libbz2-dev \
+    llvm-19-dev libllvmspirvlib-19-dev libclang-19-dev libclang-cpp19-dev libpolly-19-dev \
+    libvulkan-dev libglvnd-dev libgl-dev libgles-dev libglx-dev libopengl-dev libgbm-dev \
+    libva-dev libvdpau-dev spirv-headers spirv-tools \
+    libpng-dev libjpeg-dev libfreetype-dev libfontconfig-dev libharfbuzz-dev libcurl4-openssl-dev libssl-dev \
+    libsdl2-dev libopenal-dev libvorbis-dev libogg-dev libmad0-dev libmpg123-dev libflac-dev libopus-dev libopusfile-dev libsndfile1-dev libpulse-dev libasound2-dev \
+    libinput-dev libseat-dev libliftoff-dev libdisplay-info-dev libpixman-1-dev libcap-dev libsystemd-dev libavif-dev libwlroots-0.18-dev \
+    libglm-dev libstb-dev libbenchmark-dev libluajit-5.1-dev libsqlite3-dev libgmp-dev \
+    && rm -rf /var/lib/apt/lists/*

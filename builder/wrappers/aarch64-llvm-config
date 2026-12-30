@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run the arm64 llvm-config from the sysroot under qemu-user and rewrite absolute paths into the sysroot.
+SR=${SYSROOT:-/sysroot}
+LC=$SR/usr/lib/llvm-19/bin/llvm-config
+out=$(qemu-aarch64-static -L "$SR" "$LC" "$@") || exit $?
+case "$*" in
+  *--version*|*--shared-mode*|*--has-rtti*|*--assertion-mode*|*--build-mode*|*--targets-built*|*--host-target*|*--components*) printf '%s\n' "$out"; exit 0;;
+esac
+printf '%s\n' "$out" | sed -E "s#(^|[ =])(-[IL])?/usr/#\1\2$SR/usr/#g"

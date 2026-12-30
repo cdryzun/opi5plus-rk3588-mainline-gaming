@@ -1,0 +1,30 @@
+[Unit]
+Description=Weston compositor on the WKS55 DSI panel
+After=systemd-user-sessions.service systemd-udev-settle.service
+Before=graphical.target
+ConditionPathExists=/dev/tty7
+
+[Service]
+Type=simple
+User=orangepi
+PAMName=login
+TTYPath=/dev/tty7
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+UtmpIdentifier=tty7
+UtmpMode=user
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+Environment=XDG_SESSION_TYPE=wayland
+# Avoid RK3588 VOP2 Cluster overlay hardware 270-degree rotation + AFBC washout/flip corruption on mainline 7.0.
+Environment=WESTON_FORCE_RENDERER=1
+ExecStartPre=+/usr/bin/python3 -c 'import fcntl, os; fd = os.open("/dev/tty0", os.O_RDWR); fcntl.ioctl(fd, 0x5606, 7); fcntl.ioctl(fd, 0x5607, 7); os.close(fd)'
+ExecStartPre=/bin/sh -c 'for i in $(seq 30); do ls /dev/dri/card* >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1'
+ExecStart=/usr/bin/weston --socket=wayland-0 --log=/tmp/weston.log
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target

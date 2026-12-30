@@ -1,0 +1,9 @@
+# Derived arm64 sysroot with the extra -dev packages Gamescope 3.17 (+ bundled wlroots 0.20) needs.
+FROM --platform=linux/arm64 mgs-sysroot:trixie-arm64
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libxtst-dev libxres-dev libxmu-dev libxcomposite-dev libxdamage-dev libxcursor-dev libxxf86vm-dev \
+    libdecor-0-dev libxcb-errors-dev libxcb-xinput-dev libxcb-composite0-dev libxcb-dri3-dev libxcb-present-dev \
+    libluajit-5.1-dev libwayland-dev wayland-protocols libegl-dev libgles-dev libgbm-dev hwdata \
+    libedit-dev libssl-dev libepoxy-dev libsdl2-dev libdrm-dev libseat-dev libudev-dev libinput-dev \
+    && rm -rf /var/lib/apt/lists/*

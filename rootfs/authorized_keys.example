@@ -1,0 +1,4 @@
+# Copy this file to platform/mainline_gaming/rootfs/authorized_keys (gitignored)
+# or pass AUTHORIZED_KEYS_FILE=/path/to/your_keys.pub to scripts/build_image.sh.
+# Example:
+# ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyReplaceWithYourOwnPublicKey user@workstation

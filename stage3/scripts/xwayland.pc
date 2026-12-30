@@ -1,0 +1,14 @@
+# Stand-in for Debian xwayland's /usr/share/pkgconfig/xwayland.pc (build-time only: wlroots reads Xwayland path/features).
+prefix=/usr
+exec_prefix=${prefix}
+xwayland=${exec_prefix}/bin/Xwayland
+have_terminate_delay=true
+have_listenfd=true
+have_no_touch_pointer_emulation=true
+have_force_xrandr_emulation=true
+have_enable_ei_portal=true
+have_byte_swapped_clients=false
+
+Name: Xwayland
+Description: Xwayland (runtime package `xwayland` is required on the board)
+Version: 24.1.6

@@ -1,0 +1,7 @@
+[wrap-git]
+url = https://gitlab.freedesktop.org/mesa/drm.git
+revision = libdrm-2.4.132
+depth = 1
+
+[provide]
+dependency_names = libdrm

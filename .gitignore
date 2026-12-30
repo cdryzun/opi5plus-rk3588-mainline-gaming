@@ -1,0 +1,11 @@
+rootfs/authorized_keys
+*.img
+*.img.zst
+*.tar.zst
+*.erofs
+out/
+build/
+artifacts/
+.DS_Store
+__pycache__/
+*.pyc

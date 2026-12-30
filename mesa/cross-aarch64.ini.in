@@ -1,0 +1,26 @@
+[binaries]
+c = ['aarch64-linux-gnu-gcc']
+cpp = ['aarch64-linux-gnu-g++']
+ar = 'aarch64-linux-gnu-ar'
+strip = 'aarch64-linux-gnu-strip'
+ld = 'aarch64-linux-gnu-ld'
+pkg-config = '@WRAP@/aarch64-pkg-config'
+llvm-config = '@WRAP@/aarch64-llvm-config'
+cmake = 'cmake'
+glslangValidator = 'glslangValidator'
+
+[built-in options]
+c_args = ['--sysroot=@SYSROOT@', '-O2', '-pipe', '-mcpu=cortex-a76.cortex-a55', '-isystem', '@SYSROOT@/usr/include/aarch64-linux-gnu']
+cpp_args = ['--sysroot=@SYSROOT@', '-O2', '-pipe', '-mcpu=cortex-a76.cortex-a55', '-isystem', '@SYSROOT@/usr/include/aarch64-linux-gnu']
+c_link_args = ['--sysroot=@SYSROOT@', '-Wl,-rpath-link,@SYSROOT@/usr/lib/aarch64-linux-gnu', '-Wl,-rpath-link,@SYSROOT@/lib/aarch64-linux-gnu', '-L@SYSROOT@/usr/lib/aarch64-linux-gnu']
+cpp_link_args = ['--sysroot=@SYSROOT@', '-Wl,-rpath-link,@SYSROOT@/usr/lib/aarch64-linux-gnu', '-Wl,-rpath-link,@SYSROOT@/lib/aarch64-linux-gnu', '-L@SYSROOT@/usr/lib/aarch64-linux-gnu']
+
+[properties]
+needs_exe_wrapper = true
+sys_root = '@SYSROOT@'
+
+[host_machine]
+system = 'linux'
+cpu_family = 'aarch64'
+cpu = 'aarch64'
+endian = 'little'

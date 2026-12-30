@@ -1,0 +1,6 @@
+# Derived arm64 trixie sysroot for stage1: extra -dev packages on top of the shared sysroot image.
+FROM --platform=linux/arm64 mgs-sysroot:trixie-arm64
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libassimp-dev libdecor-0-dev libglu1-mesa-dev libxkbcommon-dev libgbm-dev \
+    && rm -rf /var/lib/apt/lists/*

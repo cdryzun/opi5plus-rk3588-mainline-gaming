@@ -1,0 +1,11 @@
+# Derived build host for FEX-Emu (clang + lld cross to aarch64) and Gamescope/Box64.
+FROM mgs-host:trixie
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    clang-19 lld-19 llvm-19 libclang-19-dev libedit-dev libssl-dev python3-clang-19 \
+    g++-x86-64-linux-gnu gcc-x86-64-linux-gnu \
+    squashfs-tools libglm-dev libstb-dev glslang-tools hwdata \
+    && rm -rf /var/lib/apt/lists/* \
+    && for t in clang clang++ lld ld.lld llvm-ar llvm-ranlib llvm-strip llvm-objcopy llvm-readelf; do \
+         [ -e /usr/bin/$t ] || ln -sf /usr/bin/$t-19 /usr/bin/$t; done
+WORKDIR /work

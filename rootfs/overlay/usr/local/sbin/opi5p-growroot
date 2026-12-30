@@ -1,0 +1,44 @@
+#!/bin/sh
+# Expand the root partition to the end of the disk and grow ext4 online.
+# Runs once; the marker is written only after resize2fs succeeds.
+set -eu
+
+marker=/var/lib/opi5p/growroot.done
+majmin=$(findmnt -n -o MAJ:MIN /)
+part_name=$(basename "$(readlink -f "/sys/dev/block/$majmin")")
+src="/dev/$part_name"
+dev=$(lsblk -n -o PKNAME "$src" | head -n 1)
+part=$(cat "/sys/class/block/$part_name/partition")
+
+echo "opi5p-growroot: root=$src disk=/dev/$dev partition=$part"
+# Relocate the backup GPT header to the real end of the disk first.
+sgdisk -e "/dev/$dev"
+rc=0
+growpart "/dev/$dev" "$part" || rc=$?
+# growpart exits 1 when the partition already fills the disk (NOCHANGE).
+if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then
+  echo "opi5p-growroot: growpart failed rc=$rc" >&2
+  exit "$rc"
+fi
+partx -u "/dev/$dev"
+target_sectors=$(sgdisk -i "$part" "/dev/$dev" | awk '/Partition size:/ {print $3}')
+kernel_sectors=$(cat "/sys/class/block/$part_name/size")
+if [ -z "$target_sectors" ] || [ -z "$kernel_sectors" ] || [ "$kernel_sectors" -lt "$target_sectors" ]; then
+  echo "opi5p-growroot: kernel partition size ($kernel_sectors) < GPT size ($target_sectors); retry on next boot" >&2
+  exit 1
+fi
+resize2fs "$src"
+fs_blocks=$(dumpe2fs -h "$src" 2>/dev/null | awk -F: '/Block count:/ {gsub(/ /,"",$2); print $2}')
+fs_bsize=$(dumpe2fs -h "$src" 2>/dev/null | awk -F: '/Block size:/ {gsub(/ /,"",$2); print $2}')
+if [ -n "$fs_blocks" ] && [ -n "$fs_bsize" ]; then
+  fs_bytes=$((fs_blocks * fs_bsize))
+  target_bytes=$((target_sectors * 512))
+  # Allow <= 64 MiB alignment margin between GPT end and ext4 block count.
+  if [ $((fs_bytes + 67108864)) -lt "$target_bytes" ]; then
+    echo "opi5p-growroot: ext4 size ($fs_bytes) still below target ($target_bytes); retry on next boot" >&2
+    exit 1
+  fi
+fi
+mkdir -p "$(dirname "$marker")"
+date -u +%FT%TZ > "$marker"
+df -h /

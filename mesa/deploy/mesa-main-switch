@@ -1,0 +1,45 @@
+#!/bin/sh
+# System-wide switch for /opt/mesa-main (root). Per-shell switching: source /opt/mesa-main/mesa-env.sh on
+#   mesa-main-switch enable    ld.so.conf.d + profile.d + environment.d: mainline Mesa/PanVK for all new processes
+#   mesa-main-switch disable   remove those files, back to distro Mesa
+#   mesa-main-switch icd panvk|system   only flip the Vulkan ICD (via /etc/profile.d + environment.d)
+#   mesa-main-switch status
+set -eu
+P=${MESA_PREFIX:-/opt/mesa-main}
+LDC=/etc/ld.so.conf.d/00-mesa-main.conf
+PROF_GL=/etc/profile.d/mesa-main.sh
+ENVD_GL=/etc/environment.d/90-mesa-main.conf
+PROF_ICD=/etc/profile.d/mesa-main-icd.sh
+ENVD_ICD=/etc/environment.d/91-mesa-main-icd.conf
+need_root() { [ "$(id -u)" = 0 ] || { echo "need root" >&2; exit 1; }; }
+write_gl_env() {
+  mkdir -p /etc/environment.d /etc/profile.d
+  {
+    echo "LIBGL_DRIVERS_PATH=$P/lib/dri"
+    echo "GBM_BACKENDS_PATH=$P/lib/gbm"
+  } > "$ENVD_GL"
+  {
+    echo "export LIBGL_DRIVERS_PATH=$P/lib/dri GBM_BACKENDS_PATH=$P/lib/gbm"
+  } > "$PROF_GL"
+}
+write_icd_env() { # $1 = icd json or empty
+  if [ -n "$1" ]; then
+    mkdir -p /etc/environment.d /etc/profile.d
+    {
+      echo "VK_ICD_FILENAMES=$1"
+      echo "VK_DRIVER_FILES=$1"
+    } > "$ENVD_ICD"
+    {
+      echo "export VK_ICD_FILENAMES=$1 VK_DRIVER_FILES=$1"
+    } > "$PROF_ICD"
+  else
+    rm -f "$PROF_ICD" "$ENVD_ICD"
+  fi
+}
+case "${1:-status}" in
+  enable)  need_root; echo "$P/lib" > "$LDC"; ldconfig; write_gl_env; write_icd_env "$P/share/vulkan/icd.d/panfrost_icd.aarch64.json"; echo "mesa-main enabled (new processes / re-login)";;
+  disable) need_root; rm -f "$LDC" "$PROF_GL" "$ENVD_GL" "$PROF_ICD" "$ENVD_ICD"; ldconfig; echo "mesa-main disabled";;
+  icd) need_root; case "${2:-}" in panvk) write_icd_env "$P/share/vulkan/icd.d/panfrost_icd.aarch64.json";; system) write_icd_env "";; *) echo "icd panvk|system" >&2; exit 2;; esac;;
+  status) for f in "$LDC" "$PROF_GL" "$ENVD_GL" "$PROF_ICD" "$ENVD_ICD"; do [ -e "$f" ] && echo "present: $f" || echo "absent:  $f"; done; ls "$P/share/vulkan/icd.d" 2>/dev/null;;
+  *) echo "usage: $0 enable|disable|icd panvk|system|status" >&2; exit 2;;
+esac

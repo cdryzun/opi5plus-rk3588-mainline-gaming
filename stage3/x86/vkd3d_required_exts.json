@@ -1,0 +1,445 @@
+{
+ "vkd3d_proton_version": "v3.2",
+ "source_commit": "16ff748bd71a8662ac993fdf66f79370357608c4",
+ "source_files": {
+  "device": "libs/vkd3d/device.c",
+  "min_api": "include/vkd3d.h:53"
+ },
+ "min_vulkan_api": "1.3",
+ "min_vulkan_api_source": "#define VKD3D_MIN_API_VERSION VK_API_VERSION_1_3",
+ "note": "VK_KHR_swapchain (+ VK_KHR_surface and a WSI platform ext) is requested by the application/Wine winevulkan side, not by device.c; listed for presenting.",
+ "required_extensions": [
+  "VK_EXT_robustness2",
+  "VK_EXT_transform_feedback",
+  "VK_EXT_vertex_attribute_divisor",
+  "VK_KHR_maintenance5",
+  "VK_KHR_maintenance6",
+  "VK_KHR_push_descriptor",
+  "VK_KHR_swapchain"
+ ],
+ "required_checks": [
+  {
+   "extension": "VK_EXT_vertex_attribute_divisor",
+   "features": [
+    "vertexAttributeInstanceRateDivisor",
+    "vertexAttributeInstanceRateZeroDivisor"
+   ],
+   "why": "E_INVALIDARG if missing",
+   "line": 2591
+  },
+  {
+   "extension": "VK_EXT_transform_feedback",
+   "features": [
+    "transformFeedback",
+    "transformFeedbackQueries(property)"
+   ],
+   "why": "E_INVALIDARG if transformFeedbackQueries is false",
+   "line": 2597
+  },
+  {
+   "extension": null,
+   "features": [
+    "storageTexelBufferOffsetSingleTexelAlignment|storageTexelBufferOffsetAlignmentBytes==1",
+    "uniformTexelBufferOffsetSingleTexelAlignment|uniformTexelBufferOffsetAlignmentBytes==1"
+   ],
+   "why": "Vulkan 1.3 properties",
+   "line": 2612
+  },
+  {
+   "extension": null,
+   "features": [
+    "samplerMirrorClampToEdge"
+   ],
+   "why": "Vulkan 1.2 feature",
+   "line": 2714
+  },
+  {
+   "extension": "VK_EXT_robustness2",
+   "features": [
+    "robustBufferAccess2",
+    "robustImageAccess2",
+    "nullDescriptor"
+   ],
+   "why": "E_INVALIDARG if missing",
+   "line": 2721
+  },
+  {
+   "extension": null,
+   "features": [
+    "shaderDrawParameters"
+   ],
+   "why": "Vulkan 1.1 feature",
+   "line": 2736
+  },
+  {
+   "extension": "VK_KHR_push_descriptor",
+   "features": [],
+   "why": "E_INVALIDARG if missing",
+   "line": 2742
+  },
+  {
+   "extension": "VK_KHR_maintenance5",
+   "features": [
+    "maintenance5"
+   ],
+   "why": "E_INVALIDARG if missing",
+   "line": 2749
+  },
+  {
+   "extension": "VK_KHR_maintenance6",
+   "features": [
+    "maintenance6"
+   ],
+   "why": "E_INVALIDARG if missing",
+   "line": 2749
+  }
+ ],
+ "optional_extensions": [
+  {
+   "name": "VK_KHR_push_descriptor",
+   "line": 69
+  },
+  {
+   "name": "VK_KHR_pipeline_library",
+   "line": 70
+  },
+  {
+   "name": "VK_KHR_fragment_shading_rate",
+   "line": 77
+  },
+  {
+   "name": "VK_KHR_fragment_shader_barycentric",
+   "line": 78
+  },
+  {
+   "name": "VK_KHR_present_mode_fifo_latest_ready",
+   "line": 79
+  },
+  {
+   "name": "VK_KHR_present_id",
+   "line": 80
+  },
+  {
+   "name": "VK_KHR_present_wait",
+   "line": 81
+  },
+  {
+   "name": "VK_KHR_maintenance5",
+   "line": 82
+  },
+  {
+   "name": "VK_KHR_maintenance6",
+   "line": 83
+  },
+  {
+   "name": "VK_KHR_maintenance7",
+   "line": 84
+  },
+  {
+   "name": "VK_KHR_maintenance8",
+   "line": 85
+  },
+  {
+   "name": "VK_KHR_maintenance9",
+   "line": 86
+  },
+  {
+   "name": "VK_KHR_maintenance10",
+   "line": 87
+  },
+  {
+   "name": "VK_KHR_maintenance11",
+   "line": 88
+  },
+  {
+   "name": "VK_KHR_shader_maximal_reconvergence",
+   "line": 89
+  },
+  {
+   "name": "VK_KHR_shader_quad_control",
+   "line": 90
+  },
+  {
+   "name": "VK_KHR_compute_shader_derivatives",
+   "line": 91
+  },
+  {
+   "name": "VK_KHR_calibrated_timestamps",
+   "line": 92
+  },
+  {
+   "name": "VK_KHR_cooperative_matrix",
+   "line": 93
+  },
+  {
+   "name": "VK_KHR_unified_image_layouts",
+   "line": 94
+  },
+  {
+   "name": "VK_KHR_present_id2",
+   "line": 95
+  },
+  {
+   "name": "VK_KHR_present_wait2",
+   "line": 96
+  },
+  {
+   "name": "VK_EXT_present_timing",
+   "line": 97
+  },
+  {
+   "name": "VK_KHR_device_address_commands",
+   "line": 98
+  },
+  {
+   "name": "VK_KHR_shader_untyped_pointers",
+   "line": 100
+  },
+  {
+   "name": "VK_KHR_index_type_uint8",
+   "line": 105
+  },
+  {
+   "name": "VK_KHR_shader_float_controls2",
+   "line": 106
+  },
+  {
+   "name": "VK_EXT_conditional_rendering",
+   "line": 112
+  },
+  {
+   "name": "VK_EXT_conservative_rasterization",
+   "line": 113
+  },
+  {
+   "name": "VK_EXT_custom_border_color",
+   "line": 114
+  },
+  {
+   "name": "VK_EXT_depth_clip_enable",
+   "line": 115
+  },
+  {
+   "name": "VK_EXT_device_generated_commands",
+   "line": 116
+  },
+  {
+   "name": "VK_EXT_image_view_min_lod",
+   "line": 117
+  },
+  {
+   "name": "VK_EXT_robustness2",
+   "line": 118
+  },
+  {
+   "name": "VK_EXT_shader_stencil_export",
+   "line": 119
+  },
+  {
+   "name": "VK_EXT_transform_feedback",
+   "line": 120
+  },
+  {
+   "name": "VK_EXT_vertex_attribute_divisor",
+   "line": 121
+  },
+  {
+   "name": "VK_EXT_extended_dynamic_state2",
+   "line": 122
+  },
+  {
+   "name": "VK_EXT_extended_dynamic_state3",
+   "line": 123
+  },
+  {
+   "name": "VK_EXT_external_memory_host",
+   "line": 124
+  },
+  {
+   "name": "VK_EXT_shader_image_atomic_int64",
+   "line": 125
+  },
+  {
+   "name": "VK_EXT_mesh_shader",
+   "line": 126
+  },
+  {
+   "name": "VK_EXT_mutable_descriptor_type",
+   "line": 127
+  },
+  {
+   "name": "VK_EXT_hdr_metadata",
+   "line": 128
+  },
+  {
+   "name": "VK_EXT_shader_module_identifier",
+   "line": 129
+  },
+  {
+   "name": "VK_EXT_descriptor_buffer",
+   "line": 130
+  },
+  {
+   "name": "VK_EXT_image_sliced_view_of_3d",
+   "line": 132
+  },
+  {
+   "name": "VK_EXT_graphics_pipeline_library",
+   "line": 133
+  },
+  {
+   "name": "VK_EXT_fragment_shader_interlock",
+   "line": 134
+  },
+  {
+   "name": "VK_EXT_pageable_device_local_memory",
+   "line": 135
+  },
+  {
+   "name": "VK_EXT_memory_priority",
+   "line": 136
+  },
+  {
+   "name": "VK_EXT_dynamic_rendering_unused_attachments",
+   "line": 137
+  },
+  {
+   "name": "VK_EXT_line_rasterization",
+   "line": 138
+  },
+  {
+   "name": "VK_EXT_image_compression_control",
+   "line": 139
+  },
+  {
+   "name": "VK_EXT_memory_budget",
+   "line": 140
+  },
+  {
+   "name": "VK_EXT_depth_bias_control",
+   "line": 142
+  },
+  {
+   "name": "VK_EXT_zero_initialize_device_memory",
+   "line": 143
+  },
+  {
+   "name": "VK_EXT_shader_float8",
+   "line": 144
+  },
+  {
+   "name": "VK_EXT_shader_long_vector",
+   "line": 147
+  },
+  {
+   "name": "VK_EXT_shader_atomic_float",
+   "line": 148
+  },
+  {
+   "name": "VK_EXT_cooperative_matrix_maintenance1",
+   "line": 149
+  },
+  {
+   "name": "VK_AMD_buffer_marker",
+   "line": 151
+  },
+  {
+   "name": "VK_AMD_device_coherent_memory",
+   "line": 152
+  },
+  {
+   "name": "VK_AMD_shader_core_properties",
+   "line": 153
+  },
+  {
+   "name": "VK_AMD_shader_core_properties2",
+   "line": 154
+  },
+  {
+   "name": "VK_AMD_anti_lag",
+   "line": 155
+  },
+  {
+   "name": "VK_AMD_shader_explicit_vertex_parameter",
+   "line": 156
+  },
+  {
+   "name": "VK_NV_optical_flow",
+   "line": 158
+  },
+  {
+   "name": "VK_NV_shader_sm_builtins",
+   "line": 159
+  },
+  {
+   "name": "VK_NV_compute_shader_derivatives",
+   "line": 162
+  },
+  {
+   "name": "VK_NV_shader_subgroup_partitioned",
+   "line": 164
+  },
+  {
+   "name": "VK_NV_memory_decompression",
+   "line": 165
+  },
+  {
+   "name": "VK_NV_low_latency2",
+   "line": 166
+  },
+  {
+   "name": "VK_NV_raw_access_chains",
+   "line": 167
+  },
+  {
+   "name": "VK_NV_cooperative_matrix2",
+   "line": 168
+  },
+  {
+   "name": "VK_NV_shader_atomic_float16_vector",
+   "line": 171
+  },
+  {
+   "name": "VK_VALVE_mutable_descriptor_type",
+   "line": 173
+  },
+  {
+   "name": "VK_VALVE_shader_mixed_float_dot_product",
+   "line": 174
+  },
+  {
+   "name": "VK_VALVE_buffer_device_address_allocation_alignment",
+   "line": 175
+  },
+  {
+   "name": "VK_MESA_image_alignment_control",
+   "line": 177
+  }
+ ],
+ "conditional_debug_extensions": [
+  {
+   "name": "VK_KHR_dynamic_rendering_local_read",
+   "line": 107
+  },
+  {
+   "name": "VK_KHR_device_fault",
+   "line": 108
+  },
+  {
+   "name": "VK_KHR_shader_abort",
+   "line": 109
+  },
+  {
+   "name": "VK_KHR_shader_constant_data",
+   "line": 110
+  },
+  {
+   "name": "VK_EXT_device_address_binding_report",
+   "line": 141
+  },
+  {
+   "name": "VK_NV_device_diagnostic_checkpoints",
+   "line": 163
+  }
+ ]
+}
