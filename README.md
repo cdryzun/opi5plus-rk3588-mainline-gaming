@@ -2,7 +2,7 @@
 
 Reproducible mainline **Linux `7.0.14`** + **U-Boot `v2026.10`** + **Mesa `26.3.3`** (`Panthor 1.7.0` / `Panfrost` / `PanVK 1.4.363` / `Zink`) bring-up and gaming GPU benchmark kit for the **Orange Pi 5 Plus (RK3588, 4 GB RAM, 32 GB eMMC)** with the **WKS55FHD001 5.5-inch 1080x1920 MIPI-DSI1 panel** and **Goodix GT911** touchscreen, completely free of downstream Rockchip 6.1 BSP kernels and closed-source `libmali`.
 
-Prebuilt hardware-verified binaries (`u-boot-v2026.10-opi5p-rockchip.bin`, `linux-7.0.14-opi5p-kernel-dtb-modules.tar.zst`, `mesa-main-arm64.tar.zst`, and `stage1-tools-arm64.tar.zst`) are published in the [`v1.0.0` GitHub Release](https://github.com/cdryzun/opi5plus-rk3588-mainline-gaming/releases/tag/v1.0.0).
+Prebuilt hardware-verified binaries — including a **single-file out-of-the-box full eMMC image** (`opi5p-rk3588-mainline-7.0.14-gaming-full.img.zst`, `1.15 GiB` compressed / `4.0 GiB` raw, auto-expands to 32 GB eMMC on first boot) as well as modular U-Boot, Linux `7.0.14`, Mesa `26.3.3`, and Stage 1 packages — are published in the [`v1.0.0` GitHub Release](https://github.com/cdryzun/opi5plus-rk3588-mainline-gaming/releases/tag/v1.0.0).
 
 ## Key Engineering Fixes Included
 
@@ -15,8 +15,8 @@ Prebuilt hardware-verified binaries (`u-boot-v2026.10-opi5p-rockchip.bin`, `linu
 
 - `patches/linux/`: 3 clean `git format-patch` series against pristine Linux `7.0.14` (`panel-wks55fhd001`, `rk3588-orangepi-5-plus.dts` WKS55/GT911/CPLL clocks, `dw-mipi-dsi2` + `phy-rockchip-samsung-dcphy` rate precision).
 - `kernel/`: Panel source, DTS snippet, kernel config fragment (`opi5p-mainline.config`), and Stage 0 notes.
-- `docker/` & `scripts/`: Debian trixie cross-build container and Stage 0 build scripts (`fetch_sources.sh`, `build_kernel.sh`, `build_uboot.sh`, `build_rootfs.sh`, `build_image.sh`, `build_all.sh`).
-- `rootfs/`: Sanitized `authorized_keys.example` and systemd/Weston/zram/growroot overlay.
+- `docker/` & `scripts/`: Debian trixie cross-build container, Stage 0 build scripts (`fetch_sources.sh`, `build_kernel.sh`, `build_uboot.sh`, `build_rootfs.sh`, `build_image.sh`, `build_all.sh`), and the out-of-the-box full image assembler (`build_full_gaming_image.sh`).
+- `rootfs/`: Sanitized `authorized_keys.example`, Stage 0 systemd/Weston/zram/growroot overlay (`overlay/`), and the out-of-the-box showcase/OSD/Mesa overlay (`full_overlay/`).
 - `builder/` & `mesa/`: Debian trixie ARM64 sysroot and cross-build pipeline for Mesa `26.3.3` (`panfrost`, `panvk`, `zink`) plus runtime toggle (`mesa-env.sh`).
 - `stage1/`: Cross-build & on-board runner for `vkmark`, `glmark2`, `vulkaninfo`, and zero-dependency `vk_submit_latency.c` microbenchmark.
 - `stage2/`: Cross-build & unattended benchmark runners for `vkQuake 1.38.0`, `SuperTuxKart 1.5`, and `PPSSPPHeadless v2.0.2`.
@@ -38,7 +38,33 @@ Prebuilt hardware-verified binaries (`u-boot-v2026.10-opi5p-rockchip.bin`, `linu
 | `Box64 v0.4.4` + `Wine 11.0` WineD3D (`d3d9_tri.exe`, `800x480`, 30 s) | Vulkan (PanVK) **`1,841.16 fps`** (`251.5 MiB` RSS); OpenGL (Panfrost) **`2,541.11 fps`** (`281.6 MiB` RSS) | `53.1 MiB` EROFS x86 rootfs; zero OOM / zero swap |
 | `DXVK v3.2.1` & `vkd3d-proton v3.2` boundaries | `DXVK` skips Mali-G610 (missing `fillModeNonSolid`); `vkd3d-proton` static probe reports 5 missing items (`VK_EXT_transform_feedback`, `transformFeedback`, `transformFeedbackQueries`, `robustBufferAccess2=false`, `robustImageAccess2=false`) | `d3d12_probe.exe` fails earlier at DXVK `dxgi.dll` factory creation (`0x80004005`); `FEX-Emu` WineD3D fails device init under the minimal `53.1 MiB` EROFS |
 
-## Quick Start: Using the `v1.0.0` Prebuilt Release
+## Quick Start A (Recommended): Single-File Out-of-the-Box Full eMMC Image
+
+Download `opi5p-rk3588-mainline-7.0.14-gaming-full.img.zst` (`1,230,723,173` B / `1.15 GiB` compressed; `4,294,967,296` B / `4.0 GiB` raw) and `SHA256SUMS.release.txt` from [`v1.0.0`](https://github.com/cdryzun/opi5plus-rk3588-mainline-gaming/releases/tag/v1.0.0):
+
+```bash
+grep 'opi5p-rk3588-mainline-7.0.14-gaming-full.img.zst' SHA256SUMS.release.txt | sha256sum -c -
+zstd -d opi5p-rk3588-mainline-7.0.14-gaming-full.img.zst
+test "$(stat -c '%s' opi5p-rk3588-mainline-7.0.14-gaming-full.img)" -eq 4294967296
+
+# Enter RK3588 Maskrom mode (verify only the target board 2207:350b is listed by rkdeveloptool ld).
+# Supply your official RK3588 MiniLoader (e.g. rk3588_spl_loader_*.bin from rockchip-linux/rkbin):
+rkdeveloptool ld
+rkdeveloptool db rk3588_spl_loader_v1.15.113.bin
+rkdeveloptool wl 0 opi5p-rk3588-mainline-7.0.14-gaming-full.img
+rkdeveloptool rd
+```
+
+What happens on first boot:
+- `opi5p-growroot.service` expands the root partition automatically to fill your 32 GB eMMC, and `opi5p-ssh-hostkeys.service` generates fresh SSH host keys.
+- The 5.5-inch WKS55 MIPI-DSI1 panel lights up into landscape Weston (`WESTON_FORCE_RENDERER=1`) and starts the `1080p` Vulkan `SuperTuxKart 1.5` showcase with the 46px `MangoHud` + `opi5p-osd-sampler.service` live OSD.
+- Default login (SSH or UART2 `ttyS2` at `1500000 8N1`): user `orangepi`, password `orangepi` (root password login is locked; please run `passwd` or install your SSH key immediately).
+- Interactive bash shells enable `Mesa 26.3.3` (`/opt/mesa-main`) by default, and `/var/lib/mgs/fex-rootfs-x86_64.erofs` is auto-mounted read-only at `/mnt/x86root`.
+- To stop or disable the auto-start 3D racing showcase and return to a plain Weston desktop:
+  `sudo systemctl disable --now opi5p-game-demo`
+- Clean licensing: pre-bundles GPL-3.0+/CC `SuperTuxKart 1.5`, Stage 1 benchmarks, Stage 3 (`Gamescope`, `Box64`, `FEX-Emu`, `Wine 11.0`, `EROFS`, `d3d9_tri.exe`), and official `linux-firmware` license texts (`/usr/share/doc/linux-firmware/LICENCE.mali-csffw-vpu` & `LICENCE.rtlwifi-firmware.txt`); omits `pspautotests` and `pak0.pak`.
+
+## Quick Start B: Modular `v1.0.0` Prebuilt Packages
 
 Download assets from [`v1.0.0`](https://github.com/cdryzun/opi5plus-rk3588-mainline-gaming/releases/tag/v1.0.0) and verify checksums:
 
@@ -72,6 +98,7 @@ HOST_WORK=/var/tmp/opi5p-mainline-gaming bash scripts/build_all.sh
    - Stage 1 benchmarks: `stage1/README.md`
    - Stage 2 native ARM64 games: `stage2/README.md`
    - Stage 3 Gamescope / Box64 / FEX-Emu / Wine / EROFS: `stage3/README.md` and `stage3/x86/README.md`
+   - Full out-of-the-box eMMC image assembly: `scripts/build_full_gaming_image.sh` (packs Stage 0 base + Mesa + Stage 1/2/3 + `SuperTuxKart 1.5` + `MangoHud` OSD showcase + `full_overlay/` into a sanitized `4.0 GiB` raw / `~1.14 GiB` `.img.zst` image)
 
 ## License & Legal
 

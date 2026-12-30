@@ -1,0 +1,24 @@
+[Unit]
+Description=Continuous SuperTuxKart (PanVK) showcase demo on WKS55 DSI panel
+After=weston-panel.service opi5p-osd-sampler.service
+Requires=weston-panel.service
+Wants=opi5p-osd-sampler.service
+
+[Service]
+Type=simple
+User=orangepi
+Group=orangepi
+Environment=HOME=/home/orangepi
+Environment=WAYLAND_DISPLAY=wayland-0
+ExecStartPre=+/bin/sh -c 'echo 3 > /sys/devices/platform/fb000000.gpu/profiling || true'
+ExecStart=/usr/local/bin/opi5p-game-demo-loop.sh
+SuccessExitStatus=0 9 137 139 143
+KillSignal=SIGKILL
+Restart=always
+RestartSec=2
+TimeoutStopSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical.target

@@ -1,0 +1,13 @@
+
+Orange Pi 5 Plus (RK3588) — Mainline Linux 7.0.14 + Mesa 26.3.3 (Panthor / PanVK 1.4)
+=====================================================================================
+Default login: orangepi / orangepi (please run 'passwd' or add SSH keys immediately!)
+Mesa 26.3.3 is active by default in interactive bash shells (/opt/mesa-main/mesa-env.sh).
+x86-64 EROFS runtime is auto-mounted read-only at /mnt/x86root.
+
+Quick commands:
+  - Stop/disable auto 3D racing showcase: sudo systemctl disable --now opi5p-game-demo
+  - Verify PanVK Vulkan GPU:              vulkaninfo --summary
+  - Run Stage 1 GPU benchmarks:           /opt/mgs-stage1/bin/run_stage1_gpu_bench.sh --outdir /var/tmp/stage1
+  - Run Box64 + Wine D3D9 (PanVK):        WAYLAND_DISPLAY=wayland-0 /opt/mgs-x86/run_demo.sh --runner box64 --driver wayland --prefix /var/tmp/prefix-box64 d3d9 30
+

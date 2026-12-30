@@ -1,0 +1,13 @@
+[Unit]
+Description=1 Hz RK3588 Panthor GPU & TSADC telemetry sampler for MangoHud
+Before=opi5p-game-demo.service
+
+[Service]
+Type=simple
+ExecStartPre=/bin/sh -c 'echo 3 > /sys/devices/platform/fb000000.gpu/profiling || true'
+ExecStart=/usr/local/bin/opi5p-osd-sampler.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
