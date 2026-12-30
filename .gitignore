@@ -3,9 +3,9 @@ rootfs/authorized_keys
 *.img.zst
 *.tar.zst
 *.erofs
-out/
-build/
-artifacts/
+/out/
+/build/
+/artifacts/
 .DS_Store
 __pycache__/
 *.pyc

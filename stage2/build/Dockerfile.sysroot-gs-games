@@ -1,0 +1,14 @@
+# Derived arm64 sysroot for stage2 games: shared mgs-sysroot + extra -dev packages + newer Vulkan headers.
+# Build context must contain ./vulkan-headers-install/ (output of `cmake --install` of Vulkan-Headers).
+FROM --platform=linux/arm64 mgs-sysroot:trixie-arm64
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libshaderc-dev libenet-dev libmcpp-dev libsquish-dev libzip-dev libfontconfig-dev \
+    libwayland-bin pkgconf libsdl3-dev libsdl3-ttf-dev libglu1-mesa-dev libfribidi-dev \
+    && rm -rf /var/lib/apt/lists/*
+# vkQuake >= 1.38 requires Vulkan headers/pkg-config >= 1.4.341; trixie ships 1.4.309.
+# Headers are arch independent and the loader ABI is backward compatible.
+COPY vulkan-headers-install/include/ /usr/include/
+ARG VULKAN_HEADERS_VERSION=1.4.370
+RUN sed -i "s/^Version:.*/Version: ${VULKAN_HEADERS_VERSION}/" /usr/lib/aarch64-linux-gnu/pkgconfig/vulkan.pc \
+    && grep -n '^Version' /usr/lib/aarch64-linux-gnu/pkgconfig/vulkan.pc
